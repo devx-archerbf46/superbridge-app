@@ -1,5 +1,4 @@
 import clsx from "clsx";
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { isPresent } from "ts-is-present";
@@ -8,8 +7,6 @@ import { formatUnits } from "viem";
 import { useAccount, useEstimateFeesPerGas } from "wagmi";
 
 import { DeploymentFamily } from "@/codegen/model";
-import { Checkbox } from "@/components/ui/checkbox";
-import { isSuperbridge } from "@/config/superbridge";
 import { currencySymbolMap } from "@/constants/currency-symbol-map";
 import { FINALIZE_GAS, PROVE_GAS } from "@/constants/gas-limits";
 import { useAllowance } from "@/hooks/use-allowance";
@@ -20,7 +17,6 @@ import { useBridge } from "@/hooks/use-bridge";
 import { useFromChain, useToChain } from "@/hooks/use-chain";
 import { useDeployment } from "@/hooks/use-deployment";
 import {
-  Period,
   addPeriods,
   useDepositTime,
   useFinalizationPeriod,
@@ -32,15 +28,15 @@ import { useTokenPrice } from "@/hooks/use-prices";
 import { useRequiredCustomGasTokenBalance } from "@/hooks/use-required-custom-gas-token-balance";
 import { useSelectedToken } from "@/hooks/use-selected-token";
 import { useSwitchChain } from "@/hooks/use-switch-chain";
+import { usetTransformPeriodText } from "@/hooks/use-transform-period-text";
 import { useWeiAmount } from "@/hooks/use-wei-amount";
 import { useConfigState } from "@/state/config";
 import { useSettingsState } from "@/state/settings";
 import { Token } from "@/types/token";
 import { isNativeToken } from "@/utils/is-eth";
-import { isNativeUsdc } from "@/utils/is-usdc";
 import { isArbitrum } from "@/utils/is-mainnet";
+import { isNativeUsdc } from "@/utils/is-usdc";
 
-import { Button } from "../ui/button";
 import { Dialog, DialogContent } from "../ui/dialog";
 import {
   ApproveIcon,
@@ -52,10 +48,9 @@ import {
   ReceiveIcon,
   WaitIcon,
 } from "./icons";
-import { ConfirmationModalStartTab } from "./start-tab";
-import { ConfirmationModalTermsTab } from "./terms-tab";
-import { ConfirmationModalReviewTab } from "./review-tab";
-import { usetTransformPeriodText } from "@/hooks/use-transform-period-text";
+import { ConfirmationModalReviewTab } from "./tab-1-review";
+import { ConfirmationModalTermsTab } from "./tab-2-terms";
+import { ConfirmationModalStartTab } from "./tab-3-start";
 
 function LineItem({
   text,
@@ -668,9 +663,9 @@ export const ConfirmationModalV2 = ({
   const [activeIndex, setActiveIndex] = useState(0);
   const tabs = [
     {
-      name: "start",
+      name: "review",
       component: (
-        <ConfirmationModalStartTab
+        <ConfirmationModalReviewTab
           onNext={() => setActiveIndex((i) => i + 1)}
         />
       ),
@@ -684,8 +679,22 @@ export const ConfirmationModalV2 = ({
         />
       ),
     },
-    { name: "review", component: <ConfirmationModalReviewTab /> },
+    {
+      name: "start",
+      component: (
+        <ConfirmationModalStartTab
+          bridge={bridge}
+          allowance={allowance}
+          approve={approve}
+          onConfirm={() => {}}
+        />
+      ),
+    },
   ];
+
+  useEffect(() => {
+    setActiveIndex(0);
+  }, [open]);
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
