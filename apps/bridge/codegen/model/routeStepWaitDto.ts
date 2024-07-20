@@ -5,8 +5,9 @@
  * API docs
  * OpenAPI spec version: 1.0
  */
+import type { RouteStepType } from './routeStepType';
 
 export interface RouteStepWaitDto {
   duration: number;
-  type: string;
+  type: RouteStepType;
 }
