@@ -2,13 +2,9 @@ import clsx from "clsx";
 import Image from "next/image";
 import { useTranslation } from "react-i18next";
 
-import { currencySymbolMap } from "@/constants/currency-symbol-map";
 import { useToChain } from "@/hooks/use-chain";
-import { useTokenPrice } from "@/hooks/use-prices";
 import { useReceiveAmount } from "@/hooks/use-receive-amount";
 import { useConfigState } from "@/state/config";
-import { useSettingsState } from "@/state/settings";
-import { formatDecimals } from "@/utils/format-decimals";
 
 import { NftImage } from "../nft";
 import { Skeleton } from "../ui/skeleton";
@@ -19,13 +15,7 @@ export const AmountReceivedLineItem = () => {
 
   const stateToken = useConfigState.useToken();
   const nft = useConfigState.useNft();
-  const currency = useSettingsState.useCurrency();
-
-  const usdPrice = useTokenPrice(stateToken);
   const receive = useReceiveAmount();
-
-  const fiatValueBeingBridged =
-    usdPrice && receive.data ? receive.data * usdPrice : null;
 
   return (
     <div
@@ -51,17 +41,12 @@ export const AmountReceivedLineItem = () => {
           ) : (
             <>
               <span className={`text-muted-foreground ml-auto text-xs  mr-2`}>
-                {fiatValueBeingBridged
-                  ? `${
-                      currencySymbolMap[currency]
-                    }${fiatValueBeingBridged.toLocaleString("en")}`
-                  : ""}
+                {receive.data?.fiat ? receive.data.fiat.formatted : null}
               </span>
 
               {receive.data ? (
                 <span className={`text-xs text-foreground text-right`}>
-                  {formatDecimals(receive.data)}{" "}
-                  {stateToken?.[to?.id ?? 0]?.symbol}
+                  {receive.data.token.formatted}
                 </span>
               ) : (
                 <span className={`text-xs text-muted-foreground text-right`}>
