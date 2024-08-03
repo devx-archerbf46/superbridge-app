@@ -7,6 +7,7 @@
  */
 
 export interface ChainNativeCurrencyDto {
+  coinGeckoId?: string;
   decimals: number;
   name: string;
   symbol: string;
